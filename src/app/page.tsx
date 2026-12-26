@@ -34,7 +34,9 @@ export default function Home() {
       const fault = scenario === "fault" && s.id === "PG-311";
       const flow = scenario === "normal" ? s.baseline + (i % 2 ? 2 : -2) : leak ? s.baseline + 48 : fault ? s.flow : s.baseline + (i % 2 ? 3 : -3);
       const pressure = scenario === "normal" ? 3.2 : leak ? 1.7 : fault ? 0.2 : 3.1;
-      const score = scenario === "fault" && fault ? 22 : Math.min(99, Math.round(Math.max(0, Math.abs(flow - s.baseline) / s.baseline * 100 * .55 + Math.max(0, 3.5 - pressure) * 14)));
+      const flowDeviation = Math.min(100, Math.abs(flow - s.baseline) / Math.max(s.baseline, 1) * 100);
+      const pressureDeviation = Math.min(100, Math.max(0, (3.5 - pressure) / 3.5 * 100));
+      const score = scenario === "fault" && fault ? 22 : Math.min(99, Math.round(flowDeviation * .9 + pressureDeviation * .75 + (leak ? 12 : 0)));
       return { ...s, flow, pressure, risk: score, status: score >= 70 ? "Critical" : score >= 30 ? "Watch" : "Normal", age: "Just now" };
     }));
     setNotice(`Scenario applied: ${scenario === "leak" ? "leak-like event" : scenario === "fault" ? "sensor fault" : "normal operation"} · simulated readings`);
@@ -55,7 +57,7 @@ export default function Home() {
       <div className="content"><div className="heading-row"><div><div className="eyebrow">MONITORING CENTER <span>•</span> 26 DEC 2026</div><h1>Network overview</h1><p className="subhead">Monitor pipeline health and prioritize field inspections.</p></div><button className="outline-btn" onClick={() => {setSegments(initial);setNotice("Demo data reset to baseline");}}><RotateCcw size={15}/> Reset demo</button></div>
         <div className="notice"><ShieldCheck size={17}/><span><b>{notice}</b><small>All readings are synthetic. Risk scores are heuristic decision-support signals, not confirmed leak probabilities.</small></span></div>
         <div className="metrics">
-          <Metric icon={<Waves/>} label="NETWORK FLOW" value="731" unit="m³/h" foot="Across 5 monitored segments" tone="teal"/>
+          <Metric icon={<Waves/>} label="NETWORK FLOW" value={String(segments.reduce((sum, s) => sum + s.flow, 0))} unit="m³/h" foot="Across 5 monitored segments" tone="teal"/>
           <Metric icon={<AlertTriangle/>} label="PRIORITY SEGMENTS" value={String(critical).padStart(2,"0")} unit="/ 05" foot="Require operator review" tone="red"/>
           <Metric icon={<Gauge/>} label="AVERAGE RISK SCORE" value={String(avgRisk)} unit="/ 100" foot="Heuristic network indicator" tone="amber"/>
           <Metric icon={<Droplets/>} label="POTENTIAL EXCESS FLOW" value={loss.toFixed(1)} unit="m³/h" foot="Illustrative estimate · not measured loss" tone="blue"/>
