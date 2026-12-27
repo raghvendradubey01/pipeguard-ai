@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PipeGuard AI — Water Network Intelligence",
-  description: "Explainable water network monitoring and leak-risk prioritization prototype."
+  title: "PipeGuard AI — Municipal Water Operations Console",
+  description: "Interactive water network operations prototype with synthetic telemetry, explainable risk signals and local incident workflows."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
